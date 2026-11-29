@@ -5,7 +5,7 @@
   --linea: #bbb;
 }
 
-:root[data-tema="oscuro"] {
+:root[data-tema='oscuro'] {
   --fondo: #121212;
   --texto: #f2f2f2;
   --suave: #2a2a2a;
@@ -115,11 +115,11 @@ a {
   display: none;
 }
 
-:root[data-tema="oscuro"] .tema-luna {
+:root[data-tema='oscuro'] .tema-luna {
   display: none;
 }
 
-:root[data-tema="oscuro"] .tema-sol {
+:root[data-tema='oscuro'] .tema-sol {
   display: inline-flex;
 }
 
@@ -240,11 +240,11 @@ a {
   display: none;
 }
 
-.icono-boton[data-copiado="true"] .copiar-icono {
+.icono-boton[data-copiado='true'] .copiar-icono {
   display: none;
 }
 
-.icono-boton[data-copiado="true"] .copiar-ok {
+.icono-boton[data-copiado='true'] .copiar-ok {
   display: inline-flex;
 }
 
