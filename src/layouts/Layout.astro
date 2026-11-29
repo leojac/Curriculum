@@ -1,0 +1,32 @@
+---
+import '@styles/global.css';
+
+interface Props {
+  titulo?: string;
+}
+
+const { titulo = 'Leonardo Morales Jacquez | CV' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <script is:inline>
+      // Aplica el tema guardado antes de pintar para evitar parpadeo
+      try {
+        const guardado = localStorage.getItem('tema');
+        if (guardado === 'claro' || guardado === 'oscuro') {
+          document.documentElement.dataset.tema = guardado;
+        }
+      } catch {
+        // sin acceso a localStorage
+      }
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

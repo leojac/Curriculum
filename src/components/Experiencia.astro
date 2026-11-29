@@ -1,0 +1,23 @@
+---
+import { experiencia } from '@data/cv';
+---
+
+<section id="experiencia">
+  <h2>Experiencia</h2>
+  <div class="timeline">
+    {
+      experiencia.map((item) => (
+        <article class="item">
+          <h3>{item.puesto}</h3>
+          <p>{item.resumen}</p>
+          <ul>
+            {item.puntos.map((punto) => (
+              <li>{punto}</li>
+            ))}
+          </ul>
+          <p class="fecha">{item.fecha}</p>
+        </article>
+      ))
+    }
+  </div>
+</section>

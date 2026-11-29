@@ -1,0 +1,266 @@
+:root {
+  --fondo: #fff;
+  --texto: #111;
+  --suave: #dcdcdc;
+  --linea: #bbb;
+}
+
+:root[data-tema="oscuro"] {
+  --fondo: #121212;
+  --texto: #f2f2f2;
+  --suave: #2a2a2a;
+  --linea: #555;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  line-height: 1.4;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 4rem;
+}
+
+section {
+  margin-top: 3rem;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+}
+
+h2 {
+  font-size: 1.4rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+a {
+  color: inherit;
+}
+
+/* Iconos (Lucide): heredan el color del texto y funcionan en claro y oscuro */
+.icono-link,
+.icono-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.icono-link:hover,
+.icono-boton:hover {
+  background: var(--suave);
+}
+
+/* Nav */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: var(--fondo);
+}
+
+.nav-links {
+  display: flex;
+  gap: 1rem;
+}
+
+.nav-links a {
+  text-decoration: none;
+}
+
+.nav-links a:hover {
+  text-decoration: underline;
+}
+
+.tema-boton {
+  position: absolute;
+  right: 1rem;
+}
+
+/* Luna en tema claro, sol en tema oscuro */
+.tema-luna,
+.tema-sol {
+  display: inline-flex;
+}
+
+.tema-sol {
+  display: none;
+}
+
+:root[data-tema="oscuro"] .tema-luna {
+  display: none;
+}
+
+:root[data-tema="oscuro"] .tema-sol {
+  display: inline-flex;
+}
+
+/* Hero */
+.hero {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+}
+
+/* flex: none evita que la foto se aplaste y se vea ovalada */
+.foto {
+  flex: none;
+  width: 160px;
+  height: 160px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.links {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0.5rem 0 0 -0.5rem;
+}
+
+/* Experiencia */
+.timeline {
+  border-left: 2px solid var(--linea);
+  padding-left: 1.25rem;
+}
+
+.item {
+  margin-bottom: 1.75rem;
+}
+
+.item ul {
+  margin: 0.25rem 0;
+  padding-left: 1.1rem;
+}
+
+.fecha {
+  text-align: right;
+  font-weight: 700;
+  margin: 0.5rem 0 0;
+}
+
+/* Proyectos */
+.proyectos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.proyecto {
+  max-width: 230px;
+}
+
+.proyecto img {
+  width: 100%;
+  border-radius: 16px;
+}
+
+/* Chips y botones */
+.chips,
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.tags {
+  margin: 0.5rem 0;
+}
+
+.chip {
+  background: var(--suave);
+  padding: 0.4rem 1.1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.boton {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border: 2px solid var(--texto);
+  border-radius: 999px;
+  text-decoration: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Email */
+.email {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+#correo {
+  background: var(--suave);
+  padding: 0.5rem 1.25rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+/* Copiar: muestra el check un momento tras copiar */
+.copiar-icono,
+.copiar-ok {
+  display: inline-flex;
+}
+
+.copiar-ok {
+  display: none;
+}
+
+.icono-boton[data-copiado="true"] .copiar-icono {
+  display: none;
+}
+
+.icono-boton[data-copiado="true"] .copiar-ok {
+  display: inline-flex;
+}
+
+@media (width <= 600px) {
+  .hero {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .links {
+    justify-content: center;
+    margin-left: 0;
+  }
+
+  .nav-links {
+    gap: 0.6rem;
+    font-size: 0.85rem;
+  }
+}

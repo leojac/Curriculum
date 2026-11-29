@@ -1,0 +1,10 @@
+---
+import { tecnologias } from '@data/cv';
+---
+
+<section id="tecnologias">
+  <h2>Tecnologías</h2>
+  <div class="chips">
+    {tecnologias.map((tecnologia) => <span class="chip">{tecnologia}</span>)}
+  </div>
+</section>

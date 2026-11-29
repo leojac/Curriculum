@@ -1,0 +1,26 @@
+---
+import { proyectos } from '@data/cv';
+import { withBase } from '@shared/config/base';
+---
+
+<section id="proyectos">
+  <h2>Proyectos / Código</h2>
+  <div class="proyectos">
+    {
+      proyectos.map((proyecto) => (
+        <article class="proyecto">
+          {proyecto.imagen && <img src={withBase(proyecto.imagen)} alt={proyecto.titulo} />}
+          <div class="tags">
+            {proyecto.tags.map((tag) => (
+              <span class="chip">{tag}</span>
+            ))}
+          </div>
+          <h3>{proyecto.titulo}</h3>
+          <a class="boton" href={proyecto.url} target="_blank" rel="noopener">
+            Código
+          </a>
+        </article>
+      ))
+    }
+  </div>
+</section>

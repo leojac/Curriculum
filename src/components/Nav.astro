@@ -1,0 +1,38 @@
+---
+import { Moon, Sun } from '@lucide/astro';
+
+const secciones = [
+  { texto: 'Descripción', id: 'descripcion' },
+  { texto: 'Experiencia', id: 'experiencia' },
+  { texto: 'Proyectos', id: 'proyectos' },
+  { texto: 'Tecnologías', id: 'tecnologias' },
+];
+---
+
+<nav class="nav">
+  <div class="nav-links">
+    {secciones.map((seccion) => <a href={`#${seccion.id}`}>{seccion.texto}</a>)}
+  </div>
+  <button id="tema" class="icono-boton tema-boton" type="button" aria-label="Cambiar tema">
+    <span class="tema-luna"><Moon size={22} /></span>
+    <span class="tema-sol"><Sun size={22} /></span>
+  </button>
+</nav>
+
+<script>
+  import { THEME_KEY, nextTheme, parseTheme } from '@shared/theme';
+
+  const boton = document.getElementById('tema');
+  const raiz = document.documentElement;
+
+  // El icono (luna/sol) lo decide el CSS según data-tema; aquí solo se alterna el valor
+  boton?.addEventListener('click', () => {
+    const nuevo = nextTheme(parseTheme(raiz.dataset.tema));
+    raiz.dataset.tema = nuevo;
+    try {
+      localStorage.setItem(THEME_KEY, nuevo);
+    } catch {
+      // sin acceso a localStorage: el tema solo dura la sesión
+    }
+  });
+</script>

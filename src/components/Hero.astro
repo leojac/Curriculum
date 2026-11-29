@@ -1,0 +1,48 @@
+---
+import { FileText, Mail } from '@lucide/astro';
+import Github from '@components/icons/Github.astro';
+import Linkedin from '@components/icons/Linkedin.astro';
+import { perfil, type IconoEnlace } from '@data/cv';
+import { withBase } from '@shared/config/base';
+
+const iconos = {
+  linkedin: Linkedin,
+  github: Github,
+  cv: FileText,
+} satisfies Record<IconoEnlace, unknown>;
+---
+
+<section id="descripcion" class="hero">
+  <img class="foto" src={withBase(perfil.foto)} alt={perfil.nombre} width="160" height="160" />
+  <div>
+    <h1>{perfil.nombre}</h1>
+    <p>{perfil.descripcion}</p>
+    <div class="links">
+      {
+        perfil.links.map((link) => {
+          const Icono = iconos[link.icono];
+          return (
+            <a
+              class="icono-link"
+              href={withBase(link.url)}
+              target="_blank"
+              rel="noopener"
+              aria-label={link.nombre}
+              title={link.nombre}
+            >
+              <Icono size={26} />
+            </a>
+          );
+        })
+      }
+      <a
+        class="icono-link"
+        href={`mailto:${perfil.email}`}
+        aria-label="Enviar correo"
+        title="Enviar correo"
+      >
+        <Mail size={26} />
+      </a>
+    </div>
+  </div>
+</section>
