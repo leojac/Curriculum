@@ -1,0 +1,73 @@
+---
+import { X } from '@lucide/astro';
+import type { Proyecto } from '@data/cv';
+import { withBase } from '@shared/config/base';
+
+interface Props {
+  proyecto: Proyecto;
+  dialogId: string;
+  tipo: 'Professional Project' | 'Personal Project';
+}
+
+const { proyecto, dialogId, tipo } = Astro.props;
+const tagsVisibles = proyecto.tags.slice(0, 2);
+const tagsRestantes = proyecto.tags.length - tagsVisibles.length;
+const imagen = proyecto.imagen ?? '/proyectos/proyecto-profesional.svg';
+---
+
+<article class="proyecto">
+  <img
+    class="proyecto-imagen"
+    src={withBase(imagen)}
+    alt=""
+    width="160"
+    height="160"
+    loading="lazy"
+  />
+  <div class="proyecto-contenido">
+    <h4>{proyecto.titulo}</h4>
+    <p class="proyecto-resumen">{proyecto.descripcion}</p>
+    <div class="tags" aria-label="Project technologies">
+      {tagsVisibles.map((tag) => <span class="chip">{tag}</span>)}
+      {tagsRestantes > 0 && <span class="chip chip-contador">+{tagsRestantes}</span>}
+    </div>
+    <button
+      class="ver-mas"
+      type="button"
+      data-project-open={dialogId}
+      aria-haspopup="dialog"
+      aria-controls={dialogId}
+    >
+      View more
+    </button>
+  </div>
+
+  <dialog
+    class="project-dialog"
+    id={dialogId}
+    data-project-dialog
+    aria-labelledby={`${dialogId}-title`}
+    aria-describedby={`${dialogId}-description`}
+  >
+    <div class="dialog-contenido">
+      <button class="dialog-cerrar" type="button" data-project-close aria-label="Close details">
+        <X size={20} />
+      </button>
+      <img class="dialog-imagen" src={withBase(imagen)} alt="" width="160" height="160" />
+      <p class="dialog-tipo">{tipo}</p>
+      <h3 id={`${dialogId}-title`}>{proyecto.titulo}</h3>
+      <p class="dialog-descripcion" id={`${dialogId}-description`}>{proyecto.descripcion}</p>
+      <h4>Technologies</h4>
+      <div class="tags dialog-tags">
+        {proyecto.tags.map((tag) => <span class="chip">{tag}</span>)}
+      </div>
+      {
+        proyecto.url && (
+          <a class="boton" href={withBase(proyecto.url)} target="_blank" rel="noopener">
+            View project
+          </a>
+        )
+      }
+    </div>
+  </dialog>
+</article>

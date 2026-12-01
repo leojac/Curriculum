@@ -11,6 +11,7 @@ export default defineConfig({
       '@shared': ruta('./src/shared'),
       '@components': ruta('./src/components'),
       '@layouts': ruta('./src/layouts'),
+      '@assets': ruta('./src/assets'),
       '@styles': ruta('./src/styles'),
     },
   },

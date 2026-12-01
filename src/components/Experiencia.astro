@@ -1,13 +1,18 @@
 ---
+import { CalendarDays } from '@lucide/astro';
 import { experiencia } from '@data/cv';
 ---
 
 <section id="experiencia">
-  <h2>Experiencia</h2>
+  <h2>Experience</h2>
   <div class="timeline">
     {
       experiencia.map((item) => (
         <article class="item">
+          <span class="marca-fecha">
+            <CalendarDays size={15} />
+          </span>
+          <p class="fecha">{item.fecha}</p>
           <h3>{item.puesto}</h3>
           <p>{item.resumen}</p>
           <ul>
@@ -15,7 +20,6 @@ import { experiencia } from '@data/cv';
               <li>{punto}</li>
             ))}
           </ul>
-          <p class="fecha">{item.fecha}</p>
         </article>
       ))
     }

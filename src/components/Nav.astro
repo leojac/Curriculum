@@ -2,10 +2,12 @@
 import { Moon, Sun } from '@lucide/astro';
 
 const secciones = [
-  { texto: 'Descripción', id: 'descripcion' },
-  { texto: 'Experiencia', id: 'experiencia' },
-  { texto: 'Proyectos', id: 'proyectos' },
-  { texto: 'Tecnologías', id: 'tecnologias' },
+  { texto: 'Profile', id: 'descripcion' },
+  { texto: 'Experience', id: 'experiencia' },
+  { texto: 'Education', id: 'educacion' },
+  { texto: 'Projects', id: 'proyectos' },
+  { texto: 'Skills', id: 'tecnologias' },
+  { texto: 'Certifications', id: 'certificaciones' },
 ];
 ---
 
@@ -13,7 +15,7 @@ const secciones = [
   <div class="nav-links">
     {secciones.map((seccion) => <a href={`#${seccion.id}`}>{seccion.texto}</a>)}
   </div>
-  <button id="tema" class="icono-boton tema-boton" type="button" aria-label="Cambiar tema">
+  <button id="tema" class="icono-boton tema-boton" type="button" aria-label="Toggle theme">
     <span class="tema-luna"><Moon size={22} /></span>
     <span class="tema-sol"><Sun size={22} /></span>
   </button>
@@ -25,14 +27,14 @@ const secciones = [
   const boton = document.getElementById('tema');
   const raiz = document.documentElement;
 
-  // El icono (luna/sol) lo decide el CSS según data-tema; aquí solo se alterna el valor
+  // CSS selects the icon based on data-tema; this handler only changes the value.
   boton?.addEventListener('click', () => {
     const nuevo = nextTheme(parseTheme(raiz.dataset.tema));
     raiz.dataset.tema = nuevo;
     try {
       localStorage.setItem(THEME_KEY, nuevo);
     } catch {
-      // sin acceso a localStorage: el tema solo dura la sesión
+      // Without localStorage access, the theme lasts for this session only.
     }
   });
 </script>

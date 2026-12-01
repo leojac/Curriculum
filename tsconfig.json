@@ -9,6 +9,7 @@
       "@shared/*": ["src/shared/*"],
       "@components/*": ["src/components/*"],
       "@layouts/*": ["src/layouts/*"],
+      "@assets/*": ["src/assets/*"],
       "@styles/*": ["src/styles/*"]
     },
     "noUnusedLocals": true,

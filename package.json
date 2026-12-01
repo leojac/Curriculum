@@ -4,7 +4,8 @@
   "type": "module",
   "version": "0.1.0",
   "engines": {
-    "node": ">=22.19.0"
+    "node": ">=22.22.1 <23",
+    "npm": ">=10.8.2"
   },
   "scripts": {
     "dev": "astro dev",

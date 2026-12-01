@@ -1,0 +1,10 @@
+---
+import { certificaciones } from '@data/cv';
+---
+
+<section id="certificaciones">
+  <h2>Certifications &amp; Courses</h2>
+  <ul class="certificaciones">
+    {certificaciones.map((certificacion) => <li>{certificacion}</li>)}
+  </ul>
+</section>

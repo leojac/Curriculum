@@ -13,10 +13,14 @@ const iconos = {
 ---
 
 <section id="descripcion" class="hero">
-  <img class="foto" src={withBase(perfil.foto)} alt={perfil.nombre} width="160" height="160" />
   <div>
     <h1>{perfil.nombre}</h1>
     <p>{perfil.descripcion}</p>
+    <p class="ubicacion">
+      {perfil.ubicacion} · <a href={`tel:${perfil.telefono.replaceAll(' ', '')}`}
+        >{perfil.telefono}</a
+      >
+    </p>
     <div class="links">
       {
         perfil.links.map((link) => {
@@ -35,12 +39,7 @@ const iconos = {
           );
         })
       }
-      <a
-        class="icono-link"
-        href={`mailto:${perfil.email}`}
-        aria-label="Enviar correo"
-        title="Enviar correo"
-      >
+      <a class="icono-link" href={`mailto:${perfil.email}`} aria-label="Email" title="Email">
         <Mail size={26} />
       </a>
     </div>

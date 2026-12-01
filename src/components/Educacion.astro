@@ -1,0 +1,23 @@
+---
+import { educacion } from '@data/cv';
+---
+
+<section id="educacion">
+  <h2>Education</h2>
+  <div class="educacion">
+    {
+      educacion.map((item) => (
+        <article class="estudio">
+          <p class="fecha">{item.fecha}</p>
+          <h3>{item.titulo}</h3>
+          <p class="institucion">{item.institucion}</p>
+          <ul>
+            {item.detalles.map((detalle) => (
+              <li>{detalle}</li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </div>
+</section>

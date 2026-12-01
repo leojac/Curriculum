@@ -8,7 +8,8 @@ describe('datos del CV', () => {
     expect(perfil.nombre).not.toBe('');
     expect(perfil.descripcion).not.toBe('');
     expect(perfil.email).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
-    expect(perfil.foto.startsWith('/')).toBe(true);
+    expect(perfil.telefono).not.toBe('');
+    expect(perfil.ubicacion).not.toBe('');
   });
 
   it('los links son internos (/) o http(s)', () => {
@@ -32,7 +33,7 @@ describe('datos del CV', () => {
     for (const proyecto of proyectos) {
       expect(proyecto.titulo).not.toBe('');
       expect(proyecto.tags.length).toBeGreaterThan(0);
-      expect(esUrlValida(proyecto.url)).toBe(true);
+      if (proyecto.url) expect(esUrlValida(proyecto.url)).toBe(true);
     }
   });
 

@@ -4,7 +4,7 @@ Sitio estático de CV hecho con Astro y TypeScript. Todo el contenido está en `
 
 ## Requisitos
 
-- Node.js `>=22.19.0` (ver `.nvmrc`). Con una versión menor, `npm install` muestra avisos `EBADENGINE`.
+- Node.js `22.23.5` y npm `>=10.8.2` (ver `.nvmrc` y `package.json`).
 
 ## Primeros pasos
 
