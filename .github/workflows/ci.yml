@@ -1,57 +1,70 @@
+# Plantilla de CI para front (Astro y React). Se copia tal cual a .github/workflows/ci.yml
+# (y a .gitea/workflows/ci.yml si el repositorio vive en Gitea). No lleva nada propio del
+# proyecto: el nombre de la imagen sale del repositorio y los comandos son los de package.json.
 name: CI
 
 on:
+  pull_request:
   push:
     branches: [main, develop]
-  pull_request:
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run verify
-
-  commitlint:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npx --no -- commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
 
-  dependency-audit:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
       - run: npm ci
-      - run: npm audit --audit-level=high
+        env:
+          HUSKY: '0'
 
-  docker:
+      - name: Validar Conventional Commits (solo PR)
+        if: github.event_name == 'pull_request'
+        run: npx --no -- commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}"
+
+      # Es exactamente el mismo comando que se corre en local.
+      - run: npm run verify
+
+      - name: Revisar dependencias
+        run: npm audit --audit-level=high
+
+  image:
     needs: verify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Construir imagen
-        run: docker build --target production -t cv-astro:${{ github.sha }} .
-      - name: Probar healthcheck
+
+      - name: Normalizar nombre de imagen
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: Construir imagen (sin publicar)
+        run: docker build -t "$IMAGE:${{ github.sha }}" .
+
+      # Puerto libre del runner: no depende de APP_PORT. -L sigue la redirección de /health a
+      # /health/ que hace Nginx en sitios estáticos.
+      - name: Probar /health
         run: |
-          docker run -d --name cv -p 8080:80 cv-astro:${{ github.sha }}
-          sleep 3
-          curl --fail http://127.0.0.1:8080/health
+          docker run -d --name app -p 8080:80 "$IMAGE:${{ github.sha }}"
+          for i in $(seq 1 20); do
+            curl -fsSL http://127.0.0.1:8080/health > /dev/null && exit 0
+            sleep 1
+          done
+          docker logs app
+          exit 1
+
+      - name: Publicar imagen versionada (solo main en GitHub)
+        if: github.ref == 'refs/heads/main' && github.server_url == 'https://github.com'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE:${{ github.sha }}"

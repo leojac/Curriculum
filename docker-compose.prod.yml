@@ -6,4 +6,4 @@ services:
       args:
         BASE_HREF: ${BASE_HREF:-/}
     ports:
-      - '8080:80'
+      - '${APP_PORT:-8081}:80'

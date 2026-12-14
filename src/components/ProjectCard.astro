@@ -1,5 +1,16 @@
 ---
-import { X } from '@lucide/astro';
+import {
+  ArrowRight,
+  Briefcase,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  FolderGit2,
+  Images,
+  Maximize2,
+  X,
+} from '@lucide/astro';
+import Github from '@components/icons/Github.astro';
 import type { Proyecto } from '@data/cv';
 import { withBase } from '@shared/config/base';
 
@@ -10,36 +21,99 @@ interface Props {
 }
 
 const { proyecto, dialogId, tipo } = Astro.props;
-const tagsVisibles = proyecto.tags.slice(0, 2);
+const esProfesional = tipo === 'Professional Project';
+const Icono = esProfesional ? Briefcase : FolderGit2;
+
+// "Nombre | Empresa" → título y empresa por separado
+const [nombre, empresa] = proyecto.titulo.split(' | ');
+const etiquetaTipo = empresa ? `${tipo} · ${empresa}` : tipo;
+
+const etiquetaDemo = proyecto.demoEtiqueta ?? 'Live site';
+
+const MAX_TAGS = 4;
+const tagsVisibles = proyecto.tags.slice(0, MAX_TAGS);
 const tagsRestantes = proyecto.tags.length - tagsVisibles.length;
-const imagen = proyecto.imagen ?? '/proyectos/proyecto-profesional.svg';
+
+// Miniatura de la tarjeta: `portada`, o la primera del carrusel.
+// Carrusel del modal: `imagenes`, o solo la portada si no hay más.
+const imagenes = proyecto.imagenes?.length
+  ? proyecto.imagenes
+  : proyecto.portada
+    ? [proyecto.portada]
+    : [];
+const portada = proyecto.portada ?? imagenes[0];
 ---
 
 <article class="proyecto">
-  <img
-    class="proyecto-imagen"
-    src={withBase(imagen)}
-    alt=""
-    width="160"
-    height="160"
-    loading="lazy"
-  />
+  <div class="proyecto-media">
+    {
+      portada ? (
+        <img class="proyecto-imagen" src={withBase(portada.src)} alt={portada.alt} loading="lazy" />
+      ) : (
+        <Icono class="proyecto-icono" size={44} stroke-width={1.5} aria-hidden="true" />
+      )
+    }
+    {
+      imagenes.length > 1 && (
+        <span class="media-count">
+          <Images size={14} /> {imagenes.length}
+        </span>
+      )
+    }
+  </div>
   <div class="proyecto-contenido">
-    <h4>{proyecto.titulo}</h4>
+    <p class="proyecto-tipo">{etiquetaTipo}</p>
+    <h4>
+      {nombre}
+      {proyecto.estado && <span class="estado">{proyecto.estado}</span>}
+    </h4>
     <p class="proyecto-resumen">{proyecto.descripcion}</p>
     <div class="tags" aria-label="Project technologies">
       {tagsVisibles.map((tag) => <span class="chip">{tag}</span>)}
       {tagsRestantes > 0 && <span class="chip chip-contador">+{tagsRestantes}</span>}
     </div>
-    <button
-      class="ver-mas"
-      type="button"
-      data-project-open={dialogId}
-      aria-haspopup="dialog"
-      aria-controls={dialogId}
-    >
-      View more
-    </button>
+    <div class="project-card-actions">
+      <button
+        class="ver-mas"
+        type="button"
+        data-project-open={dialogId}
+        aria-haspopup="dialog"
+        aria-controls={dialogId}
+        aria-label={`View more about ${nombre}`}
+      >
+        View details <ArrowRight size={15} />
+      </button>
+      <div class="project-links">
+        {
+          proyecto.githubUrl && (
+            <a
+              class="project-link"
+              href={withBase(proyecto.githubUrl)}
+              target="_blank"
+              rel="noopener"
+              aria-label={`${nombre} on GitHub`}
+            >
+              <Github size={15} /> GitHub
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          )
+        }
+        {
+          proyecto.demoUrl && (
+            <a
+              class="project-link"
+              href={withBase(proyecto.demoUrl)}
+              target="_blank"
+              rel="noopener"
+              aria-label={`${nombre}: ${etiquetaDemo}`}
+            >
+              <ExternalLink size={15} /> {etiquetaDemo}
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          )
+        }
+      </div>
+    </div>
   </div>
 
   <dialog
@@ -53,21 +127,126 @@ const imagen = proyecto.imagen ?? '/proyectos/proyecto-profesional.svg';
       <button class="dialog-cerrar" type="button" data-project-close aria-label="Close details">
         <X size={20} />
       </button>
-      <img class="dialog-imagen" src={withBase(imagen)} alt="" width="160" height="160" />
-      <p class="dialog-tipo">{tipo}</p>
-      <h3 id={`${dialogId}-title`}>{proyecto.titulo}</h3>
-      <p class="dialog-descripcion" id={`${dialogId}-description`}>{proyecto.descripcion}</p>
-      <h4>Technologies</h4>
-      <div class="tags dialog-tags">
-        {proyecto.tags.map((tag) => <span class="chip">{tag}</span>)}
+
+      <div
+        class="dialog-media"
+        data-carousel
+        role="group"
+        aria-roledescription="carousel"
+        aria-label={`${nombre} images`}
+      >
+        {
+          imagenes.length > 0 ? (
+            <>
+              <div class="carousel-vista">
+                <div
+                  class="carousel-track"
+                  data-carousel-track
+                  aria-label={`Images for ${nombre}`}
+                  tabindex="0"
+                >
+                  {imagenes.map((imagen) => (
+                    <img src={withBase(imagen.src)} alt={imagen.alt} loading="lazy" />
+                  ))}
+                </div>
+                <button
+                  class="carousel-zoom"
+                  type="button"
+                  data-carousel-zoom
+                  aria-label="View image full size"
+                  title="View full size"
+                >
+                  <Maximize2 size={18} />
+                </button>
+                {imagenes.length > 1 && (
+                  <>
+                    <button
+                      class="carousel-flecha carousel-prev"
+                      type="button"
+                      data-carousel-step="-1"
+                      aria-label="Previous image"
+                    >
+                      <ChevronLeft size={22} />
+                    </button>
+                    <button
+                      class="carousel-flecha carousel-next"
+                      type="button"
+                      data-carousel-step="1"
+                      aria-label="Next image"
+                    >
+                      <ChevronRight size={22} />
+                    </button>
+                    <span class="carousel-contador" data-carousel-counter aria-live="polite">
+                      1 / {imagenes.length}
+                    </span>
+                  </>
+                )}
+              </div>
+              {imagenes.length > 1 && (
+                <div class="carousel-miniaturas">
+                  {imagenes.map((imagen, index) => (
+                    <button
+                      type="button"
+                      data-carousel-goto={index}
+                      aria-label={`Show image ${index + 1}`}
+                      aria-current={index === 0 ? 'true' : undefined}
+                    >
+                      <img src={withBase(imagen.src)} alt="" loading="lazy" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <div class="dialog-banner">
+              <Icono size={56} stroke-width={1.5} aria-hidden="true" />
+            </div>
+          )
+        }
       </div>
-      {
-        proyecto.url && (
-          <a class="boton" href={withBase(proyecto.url)} target="_blank" rel="noopener">
-            View project
-          </a>
-        )
-      }
+
+      <div class="dialog-cuerpo">
+        <header class="dialog-cabecera">
+          <p class="dialog-tipo">{etiquetaTipo}</p>
+          <h3 id={`${dialogId}-title`}>
+            {nombre}
+            {proyecto.estado && <span class="estado">{proyecto.estado}</span>}
+          </h3>
+        </header>
+        <div class="dialog-scroll">
+          <p class="dialog-descripcion" id={`${dialogId}-description`}>{proyecto.descripcion}</p>
+          {
+            proyecto.detalles && (
+              <ul class="project-details">
+                {proyecto.detalles.map((detalle) => (
+                  <li>{detalle}</li>
+                ))}
+              </ul>
+            )
+          }
+          <h4>Technologies</h4>
+          <div class="tags dialog-tags">
+            {proyecto.tags.map((tag) => <span class="chip">{tag}</span>)}
+          </div>
+        </div>
+        {
+          (proyecto.githubUrl || proyecto.demoUrl) && (
+            <footer class="dialog-pie">
+              {proyecto.githubUrl && (
+                <a class="boton" href={withBase(proyecto.githubUrl)} target="_blank" rel="noopener">
+                  GitHub<span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
+              {proyecto.demoUrl && (
+                <a class="boton" href={withBase(proyecto.demoUrl)} target="_blank" rel="noopener">
+                  {etiquetaDemo}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
+            </footer>
+          )
+        }
+      </div>
     </div>
   </dialog>
 </article>

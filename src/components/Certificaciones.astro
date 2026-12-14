@@ -1,10 +1,31 @@
 ---
+import { Award } from '@lucide/astro';
 import { certificaciones } from '@data/cv';
+
+// "Nombre - Emisor" → nombre y emisor por separado (usa el último " - ")
+const items = certificaciones.map((texto) => {
+  const corte = texto.lastIndexOf(' - ');
+  return corte === -1
+    ? { nombre: texto, emisor: '' }
+    : { nombre: texto.slice(0, corte), emisor: texto.slice(corte + 3) };
+});
 ---
 
 <section id="certificaciones">
   <h2>Certifications &amp; Courses</h2>
   <ul class="certificaciones">
-    {certificaciones.map((certificacion) => <li>{certificacion}</li>)}
+    {
+      items.map((item) => (
+        <li class="certificacion">
+          <span class="certificacion-icono">
+            <Award size={18} aria-hidden="true" />
+          </span>
+          <span>
+            <span class="certificacion-nombre">{item.nombre}</span>
+            {item.emisor && <span class="certificacion-emisor">{item.emisor}</span>}
+          </span>
+        </li>
+      ))
+    }
   </ul>
 </section>

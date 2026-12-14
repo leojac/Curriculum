@@ -7,21 +7,27 @@ import { experiencia } from '@data/cv';
   <h2>Experience</h2>
   <div class="timeline">
     {
-      experiencia.map((item) => (
-        <article class="item">
-          <span class="marca-fecha">
-            <CalendarDays size={15} />
-          </span>
-          <p class="fecha">{item.fecha}</p>
-          <h3>{item.puesto}</h3>
-          <p>{item.resumen}</p>
-          <ul>
-            {item.puntos.map((punto) => (
-              <li>{punto}</li>
-            ))}
-          </ul>
-        </article>
-      ))
+      experiencia.map((item) => {
+        const [rol, empresa] = item.puesto.split(' | ');
+        return (
+          <article class="item">
+            <span class="marca-fecha">
+              <CalendarDays size={15} />
+            </span>
+            <p class="fecha">{item.fecha}</p>
+            <h3>
+              {rol}
+              {empresa && <span class="empresa"> · {empresa}</span>}
+            </h3>
+            <p>{item.resumen}</p>
+            <ul>
+              {item.puntos.map((punto) => (
+                <li>{punto}</li>
+              ))}
+            </ul>
+          </article>
+        );
+      })
     }
   </div>
 </section>

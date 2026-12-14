@@ -11,11 +11,17 @@ const secciones = [
 ];
 ---
 
-<nav class="nav">
+<nav class="nav" aria-label="Main">
   <div class="nav-links">
     {secciones.map((seccion) => <a href={`#${seccion.id}`}>{seccion.texto}</a>)}
   </div>
-  <button id="tema" class="icono-boton tema-boton" type="button" aria-label="Toggle theme">
+  <button
+    id="tema"
+    class="icono-boton tema-boton"
+    type="button"
+    aria-label="Dark mode"
+    aria-pressed="false"
+  >
     <span class="tema-luna"><Moon size={22} /></span>
     <span class="tema-sol"><Sun size={22} /></span>
   </button>
@@ -26,11 +32,15 @@ const secciones = [
 
   const boton = document.getElementById('tema');
   const raiz = document.documentElement;
+  const reflejarTema = () =>
+    boton?.setAttribute('aria-pressed', String(raiz.dataset.tema === 'oscuro'));
+  reflejarTema();
 
   // CSS selects the icon based on data-tema; this handler only changes the value.
   boton?.addEventListener('click', () => {
     const nuevo = nextTheme(parseTheme(raiz.dataset.tema));
     raiz.dataset.tema = nuevo;
+    reflejarTema();
     try {
       localStorage.setItem(THEME_KEY, nuevo);
     } catch {

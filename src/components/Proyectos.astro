@@ -1,12 +1,13 @@
 ---
 import { proyectos, proyectosProfesionales } from '@data/cv';
+import { ChevronLeft, ChevronRight, Minimize2 } from '@lucide/astro';
 import ProjectCard from '@components/ProjectCard.astro';
 ---
 
 <section id="proyectos">
   <h2>Selected Projects</h2>
   <h3 class="project-group-title">Professional Projects</h3>
-  <div class="proyectos">
+  <div class="proyectos proyectos-lista">
     {
       proyectosProfesionales.map((proyecto, index) => (
         <ProjectCard
@@ -18,7 +19,7 @@ import ProjectCard from '@components/ProjectCard.astro';
     }
   </div>
   <h3 class="project-group-title">Personal Projects</h3>
-  <p class="project-group-description">Project ideas planned for development.</p>
+  <p class="project-group-description">Side projects and experiments I build to keep learning.</p>
   <div class="proyectos">
     {
       proyectos.map((proyecto, index) => (
@@ -31,6 +32,31 @@ import ProjectCard from '@components/ProjectCard.astro';
     }
   </div>
 </section>
+
+<!-- Visor de imagen en grande: se llena con las fotos del carrusel que se amplió -->
+<dialog class="lightbox" id="lightbox" data-lightbox aria-label="Image viewer">
+  <button class="lightbox-cerrar" type="button" data-lightbox-close>
+    <Minimize2 size={18} aria-hidden="true" /> Back
+  </button>
+  <button
+    class="lightbox-flecha lightbox-prev"
+    type="button"
+    data-lightbox-step="-1"
+    aria-label="Previous image"
+  >
+    <ChevronLeft size={28} />
+  </button>
+  <img class="lightbox-imagen" data-lightbox-image src="" alt="" />
+  <button
+    class="lightbox-flecha lightbox-next"
+    type="button"
+    data-lightbox-step="1"
+    aria-label="Next image"
+  >
+    <ChevronRight size={28} />
+  </button>
+  <span class="lightbox-contador" data-lightbox-counter aria-live="polite"></span>
+</dialog>
 
 <script>
   import { initializeProjectDialogs } from '@shared/project-dialogs';

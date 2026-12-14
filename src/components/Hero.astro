@@ -1,5 +1,5 @@
 ---
-import { FileText, Mail } from '@lucide/astro';
+import { FileText, Mail, MapPin, Phone } from '@lucide/astro';
 import Github from '@components/icons/Github.astro';
 import Linkedin from '@components/icons/Linkedin.astro';
 import { perfil, type IconoEnlace } from '@data/cv';
@@ -13,35 +13,36 @@ const iconos = {
 ---
 
 <section id="descripcion" class="hero">
-  <div>
-    <h1>{perfil.nombre}</h1>
-    <p>{perfil.descripcion}</p>
-    <p class="ubicacion">
-      {perfil.ubicacion} · <a href={`tel:${perfil.telefono.replaceAll(' ', '')}`}
-        >{perfil.telefono}</a
-      >
-    </p>
-    <div class="links">
-      {
-        perfil.links.map((link) => {
-          const Icono = iconos[link.icono];
-          return (
-            <a
-              class="icono-link"
-              href={withBase(link.url)}
-              target="_blank"
-              rel="noopener"
-              aria-label={link.nombre}
-              title={link.nombre}
-            >
-              <Icono size={26} />
-            </a>
-          );
-        })
-      }
-      <a class="icono-link" href={`mailto:${perfil.email}`} aria-label="Email" title="Email">
-        <Mail size={26} />
-      </a>
-    </div>
+  <h1>{perfil.nombre}</h1>
+  <p class="hero-texto">{perfil.descripcion}</p>
+  <p class="ubicacion">
+    <span><MapPin size={16} aria-hidden="true" /> {perfil.ubicacion}</span>
+    <a href={`tel:${perfil.telefono.replaceAll(' ', '')}`}>
+      <Phone size={16} aria-hidden="true" />
+      {perfil.telefono}
+    </a>
+    <a href={`mailto:${perfil.email}`}>
+      <Mail size={16} aria-hidden="true" />
+      {perfil.email}
+    </a>
+  </p>
+  <div class="links">
+    {
+      perfil.links.map((link) => {
+        const Icono = iconos[link.icono];
+        return (
+          <a
+            class:list={['hero-boton', { 'hero-boton-principal': link.icono === 'cv' }]}
+            href={withBase(link.url)}
+            target="_blank"
+            rel="noopener"
+          >
+            <Icono size={18} />
+            {link.nombre}
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        );
+      })
+    }
   </div>
 </section>

@@ -166,6 +166,80 @@ describe('initializeProjectDialogs', () => {
     expect(() => root.click(new FakeElement())).not.toThrow();
   });
 
+  it('scrolls the carousel by one slide when an arrow is clicked', () => {
+    useFakeDom();
+    const root = new FakeDocument();
+    const track = new FakeElement() as FakeElement & {
+      children: unknown[];
+      clientWidth: number;
+      scrollLeft: number;
+      scrollTo: ReturnType<typeof vi.fn>;
+    };
+    track.children = [{}, {}, {}];
+    track.clientWidth = 400;
+    track.scrollLeft = 400;
+    track.scrollTo = vi.fn();
+    const carousel = new FakeElement() as FakeElement & { querySelector: unknown };
+    carousel.querySelector = () => track;
+    const arrow = new FakeButton() as FakeButton & { dataset: { carouselStep?: string } };
+    arrow.dataset = { carouselStep: '1' };
+    arrow.closestTargets.set('[data-carousel-step], [data-carousel-goto]', arrow);
+    arrow.closestTargets.set('[data-carousel]', carousel);
+    initialize(root);
+
+    root.click(arrow);
+
+    expect(track.scrollTo).toHaveBeenCalledWith({ left: 800, behavior: 'smooth' });
+  });
+
+  it('opens the full-size viewer with the carousel images', () => {
+    useFakeDom();
+    const root = new FakeDocument();
+    const lightbox = new FakeDialog() as FakeDialog & {
+      querySelector: unknown;
+      querySelectorAll: unknown;
+    };
+    lightbox.querySelector = () => null;
+    lightbox.querySelectorAll = () => ({ forEach: () => undefined });
+    root.dialogs.set('lightbox', lightbox);
+    const imgs = [
+      { getAttribute: () => '/a.webp', alt: 'A' },
+      { getAttribute: () => '/b.webp', alt: 'B' },
+    ];
+    const track = new FakeElement() as FakeElement & {
+      querySelectorAll: unknown;
+      clientWidth: number;
+      scrollLeft: number;
+    };
+    track.querySelectorAll = () => imgs;
+    track.clientWidth = 400;
+    track.scrollLeft = 400;
+    const carousel = new FakeElement() as FakeElement & { querySelector: unknown };
+    carousel.querySelector = () => track;
+    const zoom = new FakeButton();
+    zoom.closestTargets.set('[data-carousel-zoom]', zoom);
+    zoom.closestTargets.set('[data-carousel]', carousel);
+    initialize(root);
+
+    root.click(zoom);
+
+    expect(lightbox.showModal).toHaveBeenCalledOnce();
+  });
+
+  it('closes the full-size viewer with its back button', () => {
+    useFakeDom();
+    const root = new FakeDocument();
+    const lightbox = new FakeDialog();
+    const back = new FakeButton();
+    back.closestTargets.set('[data-lightbox-close]', back);
+    back.closestTargets.set('dialog', lightbox);
+    initialize(root);
+
+    root.click(back);
+
+    expect(lightbox.close).toHaveBeenCalledOnce();
+  });
+
   it('uses the document as the default event root', () => {
     useFakeDom();
     const root = new FakeDocument();

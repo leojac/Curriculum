@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { experiencia, perfil, proyectos, tecnologias } from './cv';
+import { experiencia, habilidades, perfil, proyectos, proyectosProfesionales } from './cv';
 
 const esUrlValida = (url: string) => url.startsWith('/') || /^https?:\/\//.test(url);
 
@@ -29,15 +29,22 @@ describe('datos del CV', () => {
     }
   });
 
-  it('cada proyecto tiene título, tags y url válida', () => {
-    for (const proyecto of proyectos) {
+  it('cada proyecto tiene título, tags, links válidos e imágenes con alt', () => {
+    for (const proyecto of [...proyectos, ...proyectosProfesionales]) {
       expect(proyecto.titulo).not.toBe('');
       expect(proyecto.tags.length).toBeGreaterThan(0);
-      if (proyecto.url) expect(esUrlValida(proyecto.url)).toBe(true);
+      if (proyecto.githubUrl) expect(esUrlValida(proyecto.githubUrl)).toBe(true);
+      if (proyecto.demoUrl) expect(esUrlValida(proyecto.demoUrl)).toBe(true);
+      for (const imagen of proyecto.imagenes ?? []) {
+        expect(esUrlValida(imagen.src)).toBe(true);
+        expect(imagen.alt).not.toBe('');
+      }
     }
   });
 
-  it('las tecnologías no se repiten', () => {
-    expect(new Set(tecnologias).size).toBe(tecnologias.length);
+  it('las habilidades no se repiten dentro de un mismo grupo', () => {
+    for (const grupo of habilidades) {
+      expect(new Set(grupo.items).size).toBe(grupo.items.length);
+    }
   });
 });

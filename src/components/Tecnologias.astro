@@ -1,10 +1,33 @@
 ---
-import { tecnologias } from '@data/cv';
+import { Bug, ChartColumn, Code, Wrench } from '@lucide/astro';
+import { habilidades } from '@data/cv';
+
+// Un icono por grupo, en el mismo orden que `habilidades` en cv.ts
+const iconos = [Code, ChartColumn, Bug, Wrench];
 ---
 
 <section id="tecnologias">
   <h2>Skills &amp; Tools</h2>
-  <div class="chips">
-    {tecnologias.map((tecnologia) => <span class="chip">{tecnologia}</span>)}
+  <div class="skill-groups">
+    {
+      habilidades.map((grupo, index) => {
+        const Icono = iconos[index % iconos.length];
+        return (
+          <div class="skill-group">
+            <div class="skill-group-header">
+              <span class="skill-icono">
+                <Icono size={18} aria-hidden="true" />
+              </span>
+              <h3>{grupo.categoria}</h3>
+            </div>
+            <div class="chips">
+              {grupo.items.map((habilidad) => (
+                <span class="chip">{habilidad}</span>
+              ))}
+            </div>
+          </div>
+        );
+      })
+    }
   </div>
 </section>

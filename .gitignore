@@ -8,3 +8,7 @@ coverage
 .npmrc
 *.log
 .DS_Store
+
+# Respaldos y temporales locales
+*.zip
+tmp/

@@ -11,7 +11,7 @@ Sitio estático de CV hecho con Astro y TypeScript. Todo el contenido está en `
 ```bash
 npm install        # genera package-lock.json (súbelo a Git)
 npm run format     # una sola vez, para alinear el formato con Prettier
-npm run dev        # http://localhost:4321
+npm run dev        # http://localhost:4321 (DEV_PORT)
 ```
 
 Después de la primera instalación usa `npm ci` para instalaciones reproducibles.
@@ -53,8 +53,14 @@ Los assets y links internos pasan por `withBase()`, así que funcionan en `/` y 
 
 ```bash
 docker build --target production --build-arg BASE_HREF=/ -t cv-astro .
-docker run --rm -p 8080:80 cv-astro
-# http://localhost:8080/  y  http://localhost:8080/health
+docker run --rm -p 8081:80 cv-astro
+# http://localhost:8081/  y  http://localhost:8081/health
 ```
+
+O con Compose: `docker compose -f docker-compose.prod.yml up --build` → `http://localhost:8081`.
+
+Puertos (se cambian en `.env`, ver `.env.example`): `DEV_PORT=4321` para `npm run dev`/`preview` y
+`APP_PORT=8081` para el contenedor de `docker-compose.prod.yml`. Son los asignados a este proyecto en la
+tabla de puertos de los estándares, así que puede correr a la vez que los demás.
 
 El estándar completo está en `docs/ESTANDAR_ASTRO.md`.

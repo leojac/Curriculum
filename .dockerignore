@@ -9,3 +9,5 @@ coverage
 !.env.example
 .npmrc
 *.log
+*.zip
+tmp
