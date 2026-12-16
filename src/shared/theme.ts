@@ -1,13 +1,25 @@
-export type Theme = 'claro' | 'oscuro';
+export const THEMES = ['sistema', 'claro', 'oscuro'] as const;
+export type Theme = (typeof THEMES)[number];
+export type ResolvedTheme = Exclude<Theme, 'sistema'>;
 
 export const THEME_KEY = 'tema';
 
-/** Devuelve el tema si es válido; null en cualquier otro caso (valor corrupto, vacío, etc.). */
-export function parseTheme(valor: string | null | undefined): Theme | null {
-  return valor === 'claro' || valor === 'oscuro' ? valor : null;
+/** Devuelve la preferencia si es válida; "sistema" en cualquier otro caso (corrupta, vacía, etc.). */
+export function parseTheme(valor: string | null | undefined): Theme {
+  return THEMES.find((tema) => tema === valor) ?? 'sistema';
 }
 
-/** Alterna el tema. Sin tema definido, el siguiente es "oscuro". */
-export function nextTheme(actual: Theme | null | undefined): Theme {
-  return actual === 'oscuro' ? 'claro' : 'oscuro';
+/** Tema que se pinta: la elección manual prevalece sobre la del sistema operativo. */
+export function resolveTheme(preferencia: Theme, sistemaOscuro: boolean): ResolvedTheme {
+  if (preferencia !== 'sistema') return preferencia;
+  return sistemaOscuro ? 'oscuro' : 'claro';
+}
+
+/** `localStorage` puede no existir o lanzar (modo privado, datos bloqueados). */
+export function readTheme(leer: () => string | null): Theme {
+  try {
+    return parseTheme(leer());
+  } catch {
+    return 'sistema';
+  }
 }

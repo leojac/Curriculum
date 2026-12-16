@@ -1,47 +1,43 @@
+> Copia del estándar común. Los enlaces a otros estándares apuntan al repositorio de estándares.
+
 # Estándar para sitios con Astro
 
 Guía base para proyectos hechos con **Astro + TypeScript**: sitios de contenido, portafolios,
 CV, landings, blogs y documentación. Define cómo se estructura el código, qué buenas prácticas
 se siguen y qué criterios debe cumplir un proyecto para darse por terminado.
 
+Complementa el [estándar base](ESTANDAR_BASE.md) (Node, npm, calidad, Git, Docker y CI), que
+aplica completo. Consulta también [diseño](ESTANDAR_DISENO.md),
+[errores y toasts](ESTANDAR_ERRORES.md), [seguridad](ESTANDAR_SEGURIDAD.md) y
+[rendimiento](ESTANDAR_RENDIMIENTO.md).
+
 Principios:
 
 1. **Cero JavaScript por defecto.** Astro entrega HTML; el JS se agrega solo donde hace falta.
 2. **El contenido es datos tipados**, no texto regado en los componentes.
 3. **La lógica vive en módulos `.ts` puros**, para poder probarla y medir su cobertura.
-4. **Lo que se valida en local es lo mismo que se valida en CI** (`npm run verify`).
 
 ## 1. Definición de terminado
 
-Obligatorio:
+Además de lo del [estándar base](ESTANDAR_BASE.md):
 
-- [ ] Versión de Node fijada en `engines` y `.nvmrc`; las dependencias no emiten `EBADENGINE`.
-- [ ] `package-lock.json` versionado; `npm ci` funciona desde una instalación limpia.
-- [ ] `package.json` expone `dev`, `build`, `preview`, `typecheck`, `test`, `test:coverage`,
-      `lint`, `stylelint`, `format`, `format:check`, `check`, `perf:budget`, `perf:check`
-      y `verify`.
-- [ ] `npm run verify` termina con código `0` desde una instalación limpia.
 - [ ] TypeScript estricto y `astro check` sin errores ni advertencias.
-- [ ] Funciona en `/` y bajo un subpath (`BASE_HREF`); ningún asset ni link interno está
-      escrito con ruta absoluta a mano.
-- [ ] Existe `GET {base}/health`.
+- [ ] Usa `BASE_HREF`; ningún asset ni link interno está escrito con ruta absoluta a mano.
+- [ ] `astro.config.ts` carga `.env` y lee `DEV_PORT` para `astro dev` y `astro preview`.
 - [ ] Imágenes optimizadas; el presupuesto de bundle pasa.
 - [ ] Cada página tiene `lang`, `title`, `description` y un solo `h1`.
-- [ ] Sin secretos en Git, en el HTML generado ni en capas de Docker.
-- [ ] Dockerfile multi-stage con `npm ci`; imagen final solo con el contenido de `dist/`.
-- [ ] CI ejecuta `verify`, valida commits y construye la imagen.
-- [ ] README y `.env.example` explican cómo correr, probar y desplegar.
+- [ ] Sin secretos en el HTML generado.
+- [ ] La imagen final solo tiene el contenido de `dist/` y el servidor estático.
 
 Recomendado:
 
 - [ ] Lighthouse (rendimiento, accesibilidad, SEO) revisado antes de publicar.
-- [ ] Imagen Docker probada con su healthcheck.
 - [ ] Sitemap y `robots.txt` si el sitio es público.
 
 ## 2. Stack de referencia
 
 ```text
-Node.js LTS (>= lo que exijan las dependencias)
+Node.js 22 LTS (mínimo 22.22.1; `.nvmrc` fija el parche probado) + npm >=10.8.2
 Astro + TypeScript (extiende astro/tsconfigs/strict)
 @astrojs/check
 Vitest + @vitest/coverage-v8
@@ -50,10 +46,8 @@ Husky + Commitlint
 Docker multi-stage + Nginx
 ```
 
-No copies números de versión indefinidamente: al crear el proyecto confirma compatibilidad y
-deja las versiones resueltas en `package-lock.json`. Un aviso `EBADENGINE` se resuelve
-actualizando Node; un aviso `deprecated` de una dependencia transitiva se anota y se espera a
-que el paquete padre lo actualice.
+Con Astro 7, importa `defineCollection` desde `astro:content` y `z` desde `astro/zod`; la
+exportación `z` de `astro:content` está obsoleta y se eliminará en Astro 8.
 
 ## 3. Estructura
 
@@ -114,6 +108,10 @@ const Etiqueta = `h${nivel}` as const;
 - Usa `<slot />` para composición en vez de pasar bloques de HTML por props.
 - No uses `set:html` con contenido que no controles (riesgo de XSS).
 - Enlaces externos con `target="_blank"` llevan `rel="noopener"`.
+- Filtros y listas de selección: mismo comportamiento que define el
+  [estándar de diseño](ESTANDAR_DISENO.md#selectores-y-filtros) (buscador, icono `ChevronDown` de
+  Lucide, teclado). Se usan `Select.astro` y `MultiSelect.astro` de la plantilla
+  (`front/astro/`, ver el [README](../README.md#código)); no se usa el `<select>` nativo.
 
 ### Estilos
 
@@ -122,6 +120,9 @@ const Etiqueta = `h${nivel}` as const;
   layout. Usa variables CSS (`--color-fondo`) para temas.
 - Nada de `!important` ni selectores por id para estilizar; usa clases.
 - Respeta `prefers-reduced-motion` y `prefers-color-scheme` cuando haya animación o tema.
+- Implementa los tres modos obligatorios (claro, oscuro y sistema) según el
+  [estándar de diseño](ESTANDAR_DISENO.md); sistema es el valor inicial y la preferencia manual
+  prevalece. Inicializa antes del primer pintado para evitar destellos.
 
 ## 5. Islas e interactividad
 
@@ -168,9 +169,9 @@ Reglas:
 
 ### Iconos
 
-Cuando un proyecto necesite iconos se usa [Lucide](https://lucide.dev/icons/). Es el único set
-de iconos del proyecto: no se mezcla con otro para cosas que Lucide ya trae, y no se usan
-emojis como iconos (cambian de aspecto según el sistema y no heredan el color).
+Se usa exclusivamente [Lucide](https://lucide.dev/icons/) para iconos de interfaz. No se mezcla
+con otros sets, SVG externos, iconos de marca ni emojis como iconos. Si Lucide no tiene un
+símbolo apropiado, usa texto o una etiqueta; consulta el [estándar de diseño](ESTANDAR_DISENO.md).
 
 - Paquete: `@lucide/astro`, con **importación nombrada** de cada icono, para que solo se
   incluya lo que se usa:
@@ -195,10 +196,8 @@ import { Moon, Sun } from '@lucide/astro';
   `data-copiado`). El JS solo cambia el atributo, nunca el DOM del icono.
 - Los componentes de Lucide no se estilizan por clase directamente: se envuelven en un
   elemento propio (`<span class="…">`) y se estiliza el envoltorio.
-- **Logos de marca** (GitHub, LinkedIn, etc.): Lucide v1 eliminó los iconos de marca. Se crean
-  como componentes locales en `src/components/icons/` con el mismo estilo (viewBox 24,
-  `stroke="currentColor"`, `stroke-width="2"`, extremos redondeados) o se usan los de
-  [Simple Icons](https://simpleicons.org/); se respetan las guías de marca de cada empresa.
+- Los logotipos de marca que sean contenido se tratan como assets de marca, no como iconos de
+  controles. No se agregan a la iconografía de la interfaz.
 
 ## 8. Base path, rutas y healthcheck
 
@@ -221,7 +220,18 @@ export function withBase(ruta: string, base: string = import.meta.env.BASE_URL):
 
 ```ts
 // astro.config.ts
-export default defineConfig({ base: normalizeBaseHref(process.env.BASE_HREF) });
+import { existsSync } from 'node:fs';
+
+// Astro lee esta configuración antes de cargar .env: se carga aquí sin pisar variables ya
+// definidas (las de la terminal, CI o Docker ganan).
+if (existsSync('.env')) process.loadEnvFile();
+
+export default defineConfig({
+  base: normalizeBaseHref(process.env.BASE_HREF),
+  // Puerto asignado al proyecto (ver estándar base); se cambia en .env con DEV_PORT.
+  server: { port: Number(process.env.DEV_PORT) || 4321 },
+  vite: { server: { strictPort: true }, preview: { strictPort: true } },
+});
 ```
 
 - Todo asset de `public/` y todo link interno pasa por `withBase()`.
@@ -278,7 +288,7 @@ Accesibilidad (se revisa antes de dar por terminada una página):
     "test:coverage": "vitest run --coverage",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
-    "stylelint": "stylelint \"src/**/*.css\" --allow-empty-input",
+    "stylelint": "stylelint \"src/**/*.{css,astro}\" --allow-empty-input",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run stylelint && npm run format:check && npm run typecheck",
@@ -290,10 +300,12 @@ Accesibilidad (se revisa antes de dar por terminada una página):
 }
 ```
 
-- `verify` es no interactivo, determinista, **no corrige archivos** y es idéntico a lo que
-  corre CI. Corregir se hace aparte (`lint:fix`, `format`).
-- `check` agrupa lo estático y rápido; `perf:budget` solo inspecciona `dist/`; `perf:check`
-  construye y luego inspecciona; `verify` los encadena y se detiene en el primer fallo.
+Para revisar los `<style>` de los `.astro`, instala `postcss-html` y en `.stylelintrc.json`:
+
+```json
+{ "overrides": [{ "files": ["**/*.astro"], "customSyntax": "postcss-html" }] }
+```
+
 - El build ejecuta `astro check`; compilar sin tipos no es suficiente.
 
 ### TypeScript
@@ -351,33 +363,13 @@ para mejorar el número.
 
 Ajusta los límites a tu proyecto, pero no los subas para esconder una regresión.
 
-## 12. Git, ramas y commits
-
-```text
-feature/…   fix/…   hotfix/…   release/…   chore/…   docs/…   refactor/…   ci/…   test/…
-```
-
-Commits convencionales:
-
-```text
-feat(hero): agrega foto circular
-fix(base): respeta el subpath en links
-docs(readme): documenta despliegue
-test(theme): cubre alternancia de tema
-chore(deps): actualiza astro
-```
-
-Hooks con Husky: `commit-msg` ejecuta commitlint; `pre-commit` ejecuta `npm run check`.
-Los hooks locales se pueden omitir, así que CI repite la validación. No uses `--no-verify` de
-forma habitual. En Docker/CI sin `.git` define `HUSKY=0`.
-
-## 13. Docker y despliegue
+## 12. Docker y despliegue
 
 ```dockerfile
-FROM node:22-alpine AS deps
+FROM node:22.23.5-alpine AS deps
 WORKDIR /app
 ENV HUSKY=0
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 
 FROM deps AS builder
@@ -386,30 +378,52 @@ ENV BASE_HREF=$BASE_HREF
 COPY . .
 RUN npm run verify
 
-FROM nginx:alpine AS production
+FROM nginx:1.30.9-alpine AS production
 ARG BASE_HREF=/
 ENV BASE_HREF=$BASE_HREF
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=builder /app/dist /usr/share/nginx/html${BASE_HREF}
 HEALTHCHECK CMD wget -qO /dev/null "http://127.0.0.1${BASE_HREF}health" || exit 1
 ```
 
-- `npm ci`, nunca `npm install`, en builds reproducibles.
-- Tokens de registros privados con `RUN --mount=type=secret`; nunca `ARG`, `ENV` ni `COPY`.
-- La imagen final no incluye código fuente ni `node_modules`.
-- Versiona imágenes con tag o SHA; no dependas solo de `latest`.
 - El `BASE_HREF` del build y el de la ruta publicada deben coincidir.
+
+`docker-compose.prod.yml` publica el sitio en el puerto del host que diga `APP_PORT`
+(ver [estándar base](ESTANDAR_BASE.md#puertos-por-variable-de-entorno)):
+
+```yaml
+services:
+  web:
+    build:
+      context: .
+      args:
+        BASE_HREF: ${BASE_HREF:-/}
+    image: mi-sitio:local
+    ports:
+      - '${APP_PORT:-8081}:80'
+```
 
 Nginx para un sitio estático multipágina:
 
+Las cabeceras de seguridad salen de [`nginx/security-headers.conf`](../nginx/security-headers.conf),
+que se copia a la raíz del proyecto. La imagen de Nginx se fija a una versión estable y se
+actualiza cuando hay parches.
+
 ```nginx
+include /etc/nginx/snippets/security-headers.conf; # nivel server
+
 location ~* /_astro/.+\.(js|css|woff2?|png|jpe?g|webp|avif|svg)$ {
     add_header Cache-Control "public, max-age=31536000, immutable";
+    include /etc/nginx/snippets/security-headers.conf;
     try_files $uri =404;
 }
 
+error_page 404 /404.html;   # con subpath: /mi-sitio/404.html
+
 location / {
     add_header Cache-Control "no-cache";
+    include /etc/nginx/snippets/security-headers.conf;
     try_files $uri $uri/index.html =404;
 }
 ```
@@ -421,17 +435,7 @@ en CSP con los dominios reales.
 Si publicas en un hosting estático (GitHub Pages, Netlify, Cloudflare Pages), Docker no es
 necesario; `verify` y el presupuesto siguen aplicando en CI.
 
-## 14. CI
-
-```text
-npm ci → npm run verify → docker build → prueba de /health → publicar imagen versionada
-```
-
-En pull requests: validar Conventional Commits, ejecutar el mismo `npm run verify`, construir
-la imagen sin publicarla y revisar dependencias (`npm audit`). En ramas de despliegue: etiquetar
-con versión o SHA y desplegar exactamente la imagen validada.
-
-## 15. Archivos mínimos del repositorio
+## 13. Archivos mínimos del repositorio
 
 ```text
 .github/workflows/ci.yml        .husky/commit-msg        .husky/pre-commit
@@ -443,9 +447,10 @@ nginx.conf                      package.json            package-lock.json
 prettier.config.js              README.md                tsconfig.json
 vitest.config.ts                scripts/check-bundle-budget.mjs
 src/env.d.ts                    src/pages/health.astro
+src/pages/404.astro
 ```
 
-## 16. Errores comunes
+## 14. Errores comunes
 
 - Rutas absolutas (`/foto.png`) en un sitio que se publica en un subpath.
 - Escribir la lógica dentro de `<script>` o del frontmatter y quedarse con 0 % de cobertura.
@@ -453,14 +458,7 @@ src/env.d.ts                    src/pages/health.astro
 - Imágenes enormes en `public/`; imágenes sin `width`/`height` ni `alt`.
 - Dejar texto del contenido repartido en varios componentes en lugar de `src/data`.
 - Secretos en variables `PUBLIC_*`.
-- `npm install` en CI y obtener dependencias distintas al lockfile.
 - Subir los límites del presupuesto para que pase.
 - Desactivar reglas de ESLint o de TypeScript globalmente.
 - Un `verify` local distinto del de CI.
 - Documentar rutas, puertos o scripts que ya no existen.
-
-## 17. Mantenimiento
-
-Cuando cambie este estándar, actualiza juntos: esta guía, el proyecto o plantilla de
-referencia, los workflows de CI y el checklist del equipo. La plantilla sirve como evidencia,
-no como sustituto de las pruebas de cada proyecto nuevo.

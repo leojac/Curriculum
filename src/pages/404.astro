@@ -1,0 +1,28 @@
+---
+import Layout from '@layouts/Layout.astro';
+import { withBase } from '@shared/config/base';
+---
+
+<Layout titulo="Page not found | Leonardo Morales Jacquez" descripcion="This page does not exist.">
+  <main class="no-encontrada">
+    <p class="codigo">404</p>
+    <h1>Page not found</h1>
+    <p>The page you are looking for does not exist or has moved.</p>
+    <p><a href={withBase('/')}>Back to the resume</a></p>
+  </main>
+</Layout>
+
+<style>
+  .no-encontrada {
+    padding-block: 6rem;
+    text-align: center;
+  }
+
+  .codigo {
+    margin: 0;
+    color: var(--acento);
+    font-size: 4rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+</style>

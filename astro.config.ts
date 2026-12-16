@@ -11,5 +11,10 @@ export default defineConfig({
   base: normalizeBaseHref(process.env.BASE_HREF),
   // Puerto asignado al proyecto; se cambia en .env con DEV_PORT.
   server: { port: Number(process.env.DEV_PORT) || 4321 },
-  vite: { server: { strictPort: true }, preview: { strictPort: true } },
+  vite: {
+    server: { strictPort: true },
+    preview: { strictPort: true },
+    // Sin scripts empaquetados en línea: la CSP solo necesita el hash del script de tema.
+    build: { assetsInlineLimit: 0 },
+  },
 });

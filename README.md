@@ -39,6 +39,11 @@ Después de la primera instalación usa `npm ci` para instalaciones reproducible
   cobertura.
 - Imágenes: optimízalas antes de ponerlas en `public/` (el presupuesto limita 200 KB por imagen).
 
+## Tema
+
+Tres modos: sistema (inicial), claro y oscuro. La lógica está en `src/shared/theme.ts`; la elección se
+guarda en `localStorage`.
+
 ## Subpath
 
 Para publicar bajo un subpath (por ejemplo GitHub Pages en `/mi-cv/`):
@@ -64,3 +69,9 @@ Puertos (se cambian en `.env`, ver `.env.example`): `DEV_PORT=4321` para `npm ru
 tabla de puertos de los estándares, así que puede correr a la vez que los demás.
 
 El estándar completo está en `docs/ESTANDAR_ASTRO.md`.
+
+## Dependencias
+
+`package.json` reemplaza `css-what` y `css-select` dentro de `svgo` (los trae Astro) porque las versiones
+que pide tienen avisos de seguridad. Se quita cuando `svgo` las actualice: borra `overrides`, corre
+`npm install` y comprueba que `npm audit` siga en 0. El lockfile se genera con Node 22 y su npm 10.

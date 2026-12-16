@@ -78,15 +78,19 @@ const jsonLd = {
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline>
-      // Aplica el tema guardado antes de pintar para evitar parpadeo
-      try {
-        const guardado = localStorage.getItem('tema');
-        if (guardado === 'claro' || guardado === 'oscuro') {
-          document.documentElement.dataset.tema = guardado;
+      // Aplica el tema antes de pintar para evitar parpadeo. La lógica probada vive en shared/theme.
+      (() => {
+        let guardado = null;
+        try {
+          guardado = localStorage.getItem('tema');
+        } catch {
+          // sin acceso a localStorage: se usa el del sistema
         }
-      } catch {
-        // sin acceso a localStorage
-      }
+        const oscuro =
+          guardado === 'oscuro' ||
+          (guardado !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
+      })();
     </script>
   </head>
   <body>

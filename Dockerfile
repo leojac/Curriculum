@@ -4,7 +4,7 @@ FROM node:22.23.5-alpine AS deps
 WORKDIR /app
 # husky no tiene .git dentro de la imagen
 ENV HUSKY=0
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 
 FROM deps AS builder
@@ -15,10 +15,12 @@ COPY . .
 # verify = check + cobertura + build + presupuesto (construye una sola vez)
 RUN npm run verify
 
-FROM nginx:alpine AS production
+FROM nginx:1.30.9-alpine AS production
 ARG BASE_HREF=/
 ENV BASE_HREF=$BASE_HREF
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# La imagen de nginx procesa las plantillas con las variables de entorno (${BASE_HREF}).
+COPY nginx.conf /etc/nginx/templates/default.conf.template
+COPY security-headers.conf /etc/nginx/snippets/security-headers.conf
 # Con BASE_HREF=/mi-cv/ el sitio queda en /usr/share/nginx/html/mi-cv/
 COPY --from=builder /app/dist /usr/share/nginx/html${BASE_HREF}
 EXPOSE 80

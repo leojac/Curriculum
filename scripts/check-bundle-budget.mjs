@@ -21,7 +21,7 @@ const PRESUPUESTO = {
 };
 
 // Archivos que deben existir en dist (falla si el build no los generó)
-const OBLIGATORIOS = ['index.html', 'health/index.html'];
+const OBLIGATORIOS = ['index.html', '404.html', 'health/index.html'];
 
 function listarArchivos(carpeta) {
   return readdirSync(carpeta).flatMap((nombre) => {

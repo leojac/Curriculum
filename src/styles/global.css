@@ -1,4 +1,6 @@
 :root {
+  color-scheme: light;
+
   --fondo: #fff;
   --texto: #111;
   --suave: #e8eaee;
@@ -9,6 +11,8 @@
 }
 
 :root[data-tema='oscuro'] {
+  color-scheme: dark;
+
   --fondo: #121212;
   --texto: #f2f2f2;
   --suave: #2a2a30;
@@ -110,6 +114,7 @@ a {
 }
 
 .nav-links {
+  flex: 1;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -138,27 +143,81 @@ a {
   color: var(--texto);
 }
 
-.tema-boton {
+/* Los iconos de sección solo se ven en móvil, en lugar del texto */
+.nav-icono {
+  display: none;
+}
+
+/* Selector de tema: un botón con el icono actual que despliega las tres opciones */
+.tema {
+  position: relative;
+  flex: none;
+}
+
+.tema summary {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.tema summary::-webkit-details-marker {
+  display: none;
+}
+
+.tema summary:hover {
+  background: var(--suave);
+}
+
+.tema summary span:not([hidden]) {
+  display: flex;
+}
+
+.tema-flecha {
+  color: var(--apagado);
+  transition: transform 0.15s;
+}
+
+.tema[open] .tema-flecha {
+  transform: rotate(180deg);
+}
+
+.tema-menu {
   position: absolute;
-  right: 1rem;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.3rem;
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  background: var(--fondo);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
 }
 
-/* Luna en tema claro, sol en tema oscuro */
-.tema-luna,
-.tema-sol {
-  display: inline-flex;
+.tema-opcion {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--texto);
+  cursor: pointer;
 }
 
-.tema-sol {
-  display: none;
+.tema-opcion:hover {
+  background: var(--suave);
 }
 
-:root[data-tema='oscuro'] .tema-luna {
-  display: none;
-}
-
-:root[data-tema='oscuro'] .tema-sol {
-  display: inline-flex;
+.tema-opcion[aria-pressed='true'] {
+  background: var(--suave);
+  color: var(--acento);
 }
 
 /* Hero */
@@ -965,10 +1024,40 @@ a {
   .marca-fecha {
     left: -2.7rem;
   }
+}
+
+/* Barra en una sola fila: cada sección muestra su icono y el texto queda para lectores de pantalla */
+@media (width <= 680px) {
+  .nav {
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+
+  .nav-links {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0;
+  }
 
   .nav-links a {
-    padding: 0.25rem 0.55rem;
-    font-size: 0.82rem;
+    display: grid;
+    flex: 0 1 2.75rem;
+    place-items: center;
+    height: 2.5rem;
+    padding: 0;
+  }
+
+  .nav-icono {
+    display: block;
+  }
+
+  .nav-texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

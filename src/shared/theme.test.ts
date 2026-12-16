@@ -1,25 +1,43 @@
 import { describe, expect, it } from 'vitest';
-import { nextTheme, parseTheme } from './theme';
+import { parseTheme, readTheme, resolveTheme } from './theme';
 
 describe('parseTheme', () => {
-  it('acepta solo temas válidos', () => {
+  it('acepta los tres modos', () => {
+    expect(parseTheme('sistema')).toBe('sistema');
     expect(parseTheme('claro')).toBe('claro');
     expect(parseTheme('oscuro')).toBe('oscuro');
-    expect(parseTheme('otro')).toBeNull();
-    expect(parseTheme('')).toBeNull();
-    expect(parseTheme(null)).toBeNull();
-    expect(parseTheme(undefined)).toBeNull();
+  });
+
+  it('usa el sistema si el valor no es válido', () => {
+    expect(parseTheme('otro')).toBe('sistema');
+    expect(parseTheme('')).toBe('sistema');
+    expect(parseTheme(null)).toBe('sistema');
+    expect(parseTheme(undefined)).toBe('sistema');
   });
 });
 
-describe('nextTheme', () => {
-  it('alterna entre claro y oscuro', () => {
-    expect(nextTheme('claro')).toBe('oscuro');
-    expect(nextTheme('oscuro')).toBe('claro');
+describe('resolveTheme', () => {
+  it('en modo sistema sigue al sistema operativo', () => {
+    expect(resolveTheme('sistema', true)).toBe('oscuro');
+    expect(resolveTheme('sistema', false)).toBe('claro');
   });
 
-  it('sin tema definido pasa a oscuro', () => {
-    expect(nextTheme(null)).toBe('oscuro');
-    expect(nextTheme(undefined)).toBe('oscuro');
+  it('la elección manual prevalece', () => {
+    expect(resolveTheme('claro', true)).toBe('claro');
+    expect(resolveTheme('oscuro', false)).toBe('oscuro');
+  });
+});
+
+describe('readTheme', () => {
+  it('lee la preferencia guardada', () => {
+    expect(readTheme(() => 'oscuro')).toBe('oscuro');
+  });
+
+  it('usa el sistema si el almacenamiento está bloqueado', () => {
+    expect(
+      readTheme(() => {
+        throw new Error('bloqueado');
+      }),
+    ).toBe('sistema');
   });
 });

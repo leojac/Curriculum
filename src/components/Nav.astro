@@ -1,50 +1,123 @@
 ---
-import { Moon, Sun } from '@lucide/astro';
+import {
+  Award,
+  BriefcaseBusiness,
+  ChevronDown,
+  Code,
+  FolderKanban,
+  GraduationCap,
+  Monitor,
+  Moon,
+  Sun,
+  UserRound,
+} from '@lucide/astro';
 
 const secciones = [
-  { texto: 'Profile', id: 'descripcion' },
-  { texto: 'Experience', id: 'experiencia' },
-  { texto: 'Education', id: 'educacion' },
-  { texto: 'Projects', id: 'proyectos' },
-  { texto: 'Skills', id: 'tecnologias' },
-  { texto: 'Certifications', id: 'certificaciones' },
+  { texto: 'Profile', id: 'descripcion', Icono: UserRound },
+  { texto: 'Experience', id: 'experiencia', Icono: BriefcaseBusiness },
+  { texto: 'Education', id: 'educacion', Icono: GraduationCap },
+  { texto: 'Projects', id: 'proyectos', Icono: FolderKanban },
+  { texto: 'Skills', id: 'tecnologias', Icono: Code },
+  { texto: 'Certifications', id: 'certificaciones', Icono: Award },
+];
+
+const temas = [
+  { valor: 'sistema', texto: 'System theme', Icono: Monitor },
+  { valor: 'claro', texto: 'Light theme', Icono: Sun },
+  { valor: 'oscuro', texto: 'Dark theme', Icono: Moon },
 ];
 ---
 
 <nav class="nav" aria-label="Main">
   <div class="nav-links">
-    {secciones.map((seccion) => <a href={`#${seccion.id}`}>{seccion.texto}</a>)}
+    {
+      secciones.map(({ texto, id, Icono }) => (
+        <a href={`#${id}`} title={texto}>
+          <Icono class="nav-icono" size={20} aria-hidden="true" />
+          <span class="nav-texto">{texto}</span>
+        </a>
+      ))
+    }
   </div>
-  <button
-    id="tema"
-    class="icono-boton tema-boton"
-    type="button"
-    aria-label="Dark mode"
-    aria-pressed="false"
-  >
-    <span class="tema-luna"><Moon size={22} /></span>
-    <span class="tema-sol"><Sun size={22} /></span>
-  </button>
+  <details class="tema">
+    <summary aria-label="Color theme" title="Color theme">
+      {
+        temas.map(({ valor, Icono }) => (
+          <span data-tema-icono={valor} hidden={valor !== 'sistema'}>
+            <Icono size={18} aria-hidden="true" />
+          </span>
+        ))
+      }
+      <ChevronDown class="tema-flecha" size={14} aria-hidden="true" />
+    </summary>
+    <div class="tema-menu" role="group" aria-label="Color theme">
+      {
+        temas.map(({ valor, texto, Icono }) => (
+          <button
+            class="tema-opcion"
+            type="button"
+            data-tema-opcion={valor}
+            aria-label={texto}
+            aria-pressed={valor === 'sistema' ? 'true' : 'false'}
+            title={texto}
+          >
+            <Icono size={18} aria-hidden="true" />
+          </button>
+        ))
+      }
+    </div>
+  </details>
 </nav>
 
 <script>
-  import { THEME_KEY, nextTheme, parseTheme } from '@shared/theme';
+  import { THEME_KEY, parseTheme, readTheme, resolveTheme, type Theme } from '@shared/theme';
 
-  const boton = document.getElementById('tema');
   const raiz = document.documentElement;
-  const reflejarTema = () =>
-    boton?.setAttribute('aria-pressed', String(raiz.dataset.tema === 'oscuro'));
-  reflejarTema();
+  const menu = document.querySelector<HTMLDetailsElement>('.tema');
+  const iconos = document.querySelectorAll<HTMLElement>('[data-tema-icono]');
+  const botones = document.querySelectorAll<HTMLButtonElement>('[data-tema-opcion]');
+  const sistemaOscuro = window.matchMedia('(prefers-color-scheme: dark)');
+  let preferencia: Theme = readTheme(() => localStorage.getItem(THEME_KEY));
 
-  // CSS selects the icon based on data-tema; this handler only changes the value.
-  boton?.addEventListener('click', () => {
-    const nuevo = nextTheme(parseTheme(raiz.dataset.tema));
-    raiz.dataset.tema = nuevo;
-    reflejarTema();
-    try {
-      localStorage.setItem(THEME_KEY, nuevo);
-    } catch {
-      // Without localStorage access, the theme lasts for this session only.
+  const aplicar = () => {
+    raiz.dataset.tema = resolveTheme(preferencia, sistemaOscuro.matches);
+    botones.forEach((boton) =>
+      boton.setAttribute('aria-pressed', String(boton.dataset.temaOpcion === preferencia)),
+    );
+    iconos.forEach((icono) => {
+      icono.hidden = icono.dataset.temaIcono !== preferencia;
+    });
+  };
+  aplicar();
+
+  const cerrarMenu = (devolverFoco: boolean) => {
+    if (!menu?.open) return;
+    menu.open = false;
+    if (devolverFoco) menu.querySelector('summary')?.focus();
+  };
+  document.addEventListener('click', (evento) => {
+    if (evento.target instanceof Node && !menu?.contains(evento.target)) cerrarMenu(false);
+  });
+  menu?.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape') cerrarMenu(true);
+  });
+  menu?.addEventListener('focusout', (evento) => {
+    if (evento.relatedTarget instanceof Node && !menu.contains(evento.relatedTarget)) {
+      cerrarMenu(false);
     }
   });
+
+  sistemaOscuro.addEventListener('change', aplicar);
+  botones.forEach((boton) =>
+    boton.addEventListener('click', () => {
+      preferencia = parseTheme(boton.dataset.temaOpcion);
+      aplicar();
+      cerrarMenu(true);
+      try {
+        localStorage.setItem(THEME_KEY, preferencia);
+      } catch {
+        // Without localStorage access, the theme lasts for this session only.
+      }
+    }),
+  );
 </script>
