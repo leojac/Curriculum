@@ -1,0 +1,37 @@
+---
+// Iconos que se repiten en la página, definidos una sola vez como <symbol>.
+// Se usan con <Icon name="..."> y así el HTML no repite el SVG completo en cada tarjeta.
+import {
+  ArrowRight,
+  Award,
+  Briefcase,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  FolderGit2,
+  Images,
+  Maximize2,
+  X,
+} from '@lucide/astro';
+import Github from '@components/icons/Github.astro';
+---
+
+<svg class="icon-sprite" aria-hidden="true" focusable="false">
+  <symbol id="icon-arrow-right" viewBox="0 0 24 24"><ArrowRight size={24} /></symbol>
+  <symbol id="icon-award" viewBox="0 0 24 24"><Award size={24} /></symbol>
+  <!-- Icono de respaldo de las tarjetas sin imagen: trazo fino, como en el diseño original -->
+  <symbol id="icon-briefcase" viewBox="0 0 24 24"><Briefcase size={24} stroke-width={1.5} /></symbol
+  >
+  <symbol id="icon-folder-git" viewBox="0 0 24 24"
+    ><FolderGit2 size={24} stroke-width={1.5} /></symbol
+  >
+  <symbol id="icon-calendar-days" viewBox="0 0 24 24"><CalendarDays size={24} /></symbol>
+  <symbol id="icon-chevron-left" viewBox="0 0 24 24"><ChevronLeft size={24} /></symbol>
+  <symbol id="icon-chevron-right" viewBox="0 0 24 24"><ChevronRight size={24} /></symbol>
+  <symbol id="icon-external-link" viewBox="0 0 24 24"><ExternalLink size={24} /></symbol>
+  <symbol id="icon-github" viewBox="0 0 24 24"><Github size={24} /></symbol>
+  <symbol id="icon-images" viewBox="0 0 24 24"><Images size={24} /></symbol>
+  <symbol id="icon-maximize" viewBox="0 0 24 24"><Maximize2 size={24} /></symbol>
+  <symbol id="icon-x" viewBox="0 0 24 24"><X size={24} /></symbol>
+</svg>

@@ -1,5 +1,5 @@
 ---
-import { Award } from '@lucide/astro';
+import Icon from '@components/icons/Icon.astro';
 import { certificaciones } from '@data/cv';
 
 // "Nombre - Emisor" → nombre y emisor por separado (usa el último " - ")
@@ -18,7 +18,7 @@ const items = certificaciones.map((texto) => {
       items.map((item) => (
         <li class="certificacion">
           <span class="certificacion-icono">
-            <Award size={18} aria-hidden="true" />
+            <Icon name="award" size={18} />
           </span>
           <span>
             <span class="certificacion-nombre">{item.nombre}</span>

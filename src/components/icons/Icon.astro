@@ -1,0 +1,35 @@
+---
+// Referencia a un icono de IconSprite.astro, que se monta una vez en la página.
+export type IconName =
+  | 'arrow-right'
+  | 'award'
+  | 'briefcase'
+  | 'calendar-days'
+  | 'chevron-left'
+  | 'chevron-right'
+  | 'external-link'
+  | 'folder-git'
+  | 'github'
+  | 'images'
+  | 'maximize'
+  | 'x';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 24, class: className } = Astro.props;
+---
+
+<svg
+  class={className}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  aria-hidden="true"
+  focusable="false"
+>
+  <use href={`#icon-${name}`}></use>
+</svg>

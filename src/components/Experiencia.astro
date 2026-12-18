@@ -1,5 +1,5 @@
 ---
-import { CalendarDays } from '@lucide/astro';
+import Icon from '@components/icons/Icon.astro';
 import { experiencia } from '@data/cv';
 ---
 
@@ -12,7 +12,7 @@ import { experiencia } from '@data/cv';
         return (
           <article class="item">
             <span class="marca-fecha">
-              <CalendarDays size={15} />
+              <Icon name="calendar-days" size={15} />
             </span>
             <p class="fecha">{item.fecha}</p>
             <h3>

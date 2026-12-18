@@ -12,7 +12,10 @@ const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const PRESUPUESTO = {
   js: { extensiones: ['.js', '.mjs'], maxRaw: 500 * KB, maxGzipTotal: 100 * KB },
   css: { extensiones: ['.css'], maxRaw: 100 * KB, maxGzipTotal: 30 * KB },
-  html: { extensiones: ['.html'], maxRaw: 100 * KB, maxGzipTotal: 60 * KB },
+  // HTML: 130 KB raw porque el CV es una sola página con todo el contenido (tarjetas y diálogos de
+  // proyectos). Se subió desde 100 KB al crecer el contenido, después de pasar los iconos repetidos
+  // a un sprite; lo que se descarga es el gzip, que sigue muy por debajo de su tope.
+  html: { extensiones: ['.html'], maxRaw: 130 * KB, maxGzipTotal: 60 * KB },
   imagenes: {
     extensiones: ['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg'],
     maxRaw: 200 * KB,
